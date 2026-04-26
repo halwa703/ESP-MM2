@@ -1,0 +1,51 @@
+local Players = game:GetService("Players")
+
+local function highlight(char, color)
+	if char:FindFirstChild("ESP_HIGHLIGHT") then return end
+
+	local h = Instance.new("Highlight")
+	h.Name = "ESP_HIGHLIGHT"
+	h.FillColor = color
+	h.OutlineColor = Color3.new(0,0,0)
+	h.FillTransparency = 0.3
+	h.Parent = char
+end
+
+local function getRole(p)
+	local char = p.Character
+	if not char then return "Innocent" end
+
+	local backpack = p:FindFirstChild("Backpack")
+
+	if backpack and (backpack:FindFirstChild("Knife") or char:FindFirstChild("Knife")) then
+		return "Murderer"
+	elseif backpack and (backpack:FindFirstChild("Gun") or char:FindFirstChild("Gun")) then
+		return "Sheriff"
+	end
+
+	return "Innocent"
+end
+
+local function apply(p)
+	if p == Players.LocalPlayer then return end
+
+	p.CharacterAdded:Connect(function(char)
+		task.wait(1)
+
+		local role = getRole(p)
+
+		if role == "Murderer" then
+			highlight(char, Color3.fromRGB(255,0,0))
+		elseif role == "Sheriff" then
+			highlight(char, Color3.fromRGB(0,0,255))
+		else
+			highlight(char, Color3.fromRGB(0,255,0))
+		end
+	end)
+end
+
+for _,p in pairs(Players:GetPlayers()) do
+	apply(p)
+end
+
+Players.PlayerAdded:Connect(apply)
